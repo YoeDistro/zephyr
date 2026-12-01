@@ -137,6 +137,38 @@ ZTEST(crc_subsys, test_crc_32_ieee)
 	zassert_equal(crc32_ieee(data, sizeof(data)), RESULT_CRC32_IEEE);
 }
 
+/**
+ * @brief Test that crc_32_ieee works on chunked updates
+ */
+ZTEST(crc_subsys, test_crc_32_ieee_chunked_update)
+{
+	uint8_t data[8] = {0x0A, 0x2B, 0x4C, 0x6D, 0x8E, 0x49, 0x00, 0xC4};
+	uint32_t crc = 0U;
+
+	for (size_t split = 1U; split < sizeof(data); split++) {
+		crc = crc32_ieee_update(0U, data, split);
+		crc = crc32_ieee_update(crc, &data[split], sizeof(data) - split);
+		zassert_equal(crc, RESULT_CRC32_IEEE, "CRC mismatch at split %zu", split);
+	}
+
+	crc = 0U;
+	for (size_t i = 0U; i < sizeof(data); i++) {
+		crc = crc32_ieee_update(crc, &data[i], 1U);
+	}
+	zassert_equal(crc, RESULT_CRC32_IEEE, "CRC mismatch for bytewise updates");
+}
+
+/**
+ * @brief Test that crc_32_ieee works on empty updates
+ */
+ZTEST(crc_subsys, test_crc_32_ieee_empty_update)
+{
+	uint8_t data = 0U;
+	uint32_t crc = 0x12345678U;
+
+	zassert_equal(crc32_ieee_update(crc, &data, 0U), crc);
+}
+
 /* Define result of CRC computation */
 #define RESULT_CRC32_MPEG2 0x80AE8C93
 

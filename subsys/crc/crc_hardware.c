@@ -335,7 +335,7 @@ uint32_t crc32_ieee_update(uint32_t crc, const uint8_t *buf, size_t len)
 {
 	int ret;
 
-	crc = ~crc;
+	crc = sys_bit_rev32(~crc);
 
 	struct crc_ctx ctx = {
 		.type = CRC32_IEEE,
