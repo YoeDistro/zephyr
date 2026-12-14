@@ -6,6 +6,7 @@
 #include <zephyr/kernel.h>
 #include <kspinlock.h>
 #include <ksched.h>
+#include <scheduler.h>
 #include <zephyr/spinlock.h>
 #include <wait_q.h>
 #include <kthread.h>
